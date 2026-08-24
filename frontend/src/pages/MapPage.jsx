@@ -3,10 +3,8 @@ import Header from '../components/dashboard/Header';
 import KpiCards from '../components/dashboard/KpiCards';
 import LeftSidebar from '../components/dashboard/LeftSidebar';
 import MapContainer from '../components/map/MapContainer';
-import EnvironmentalPanel from '../components/dashboard/EnvironmentalPanel';
-import SatellitePanel from '../components/dashboard/SatellitePanel';
+import SelectedAreaInspector from '../components/dashboard/SelectedAreaInspector';
 import StreetViewPanel from '../components/dashboard/StreetViewPanel';
-import VulnerabilityScoreCard from '../components/dashboard/VulnerabilityScoreCard';
 import BottomAnalytics from '../components/dashboard/BottomAnalytics';
 import ResiliencePlanner from '../components/planner/ResiliencePlanner';
 import ZoneRankings from '../components/planner/ZoneRankings';
@@ -233,89 +231,32 @@ export default function MapPage() {
                 />
               </div>
 
-              {/* Right Inspector Panel (340px) */}
-              <div className="w-full lg:w-[340px] flex-shrink-0 space-y-4">
+              {/* Right Inspector Panel (400px to accommodate detailed charts) */}
+              <div className="w-full lg:w-[400px] flex-shrink-0">
                 {selectedHotspot ? (
-                  <div className="space-y-3">
-                    <div className="relative">
-                      <button
-                        onClick={() => setSelectedHotspot(null)}
-                        className="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1 z-10"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-
-                      <VulnerabilityScoreCard
-                        zoneTitle={selectedHotspot.props.zone_name || 'Hotspot Zone'}
-                        rank="Rank #2 of 4 zones"
-                        riskInfo={{
-                          vulnerability_score: 82.0,
-                          risk_level: "EXTREME",
-                          sub_scores: {
-                            heat_exposure: { score: 88.0 },
-                            population_sensitivity: { score: 70.0 },
-                            urban_environment: { score: 81.0 },
-                            adaptive_capacity: { score: 67.0 }
-                          },
-                          top_drivers: [
-                            { driver: "High Heat Exposure", detail: `${selectedHotspot.props.temperature || 39.5}°C surface heat` },
-                            { driver: "Built Hardscape Density", detail: "34.2% building + 38.6% asphalt" }
-                          ]
-                        }}
-                      />
-                    </div>
-
-                    {/* AI Reasoning Trigger */}
-                    <button
-                      onClick={handleExplainHotspot}
-                      className="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-2 rounded-xl flex items-center justify-center gap-2 transition-all text-xs"
-                    >
-                      <Sparkles className="w-4 h-4 text-emerald-600" />
-                      Why is this area high risk?
-                    </button>
-
-                    {/* AI Explanation Result */}
-                    {aiExplanation && (
-                      <div className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-card space-y-2 text-xs text-slate-700">
-                        <div className="font-bold text-slate-900 flex items-center justify-between border-b border-slate-100 pb-1.5 font-heading">
-                          <span>AI Hotspot Reasoning</span>
-                          <span className="bg-rose-50 text-rose-700 px-2 py-0.5 rounded text-[10px] border border-rose-200">
-                            {aiExplanation.risk_level} Risk
-                          </span>
-                        </div>
-                        <p className="text-[11px] leading-relaxed text-slate-600">{aiExplanation.summary}</p>
-                        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wide mt-2">
-                          Primary Contributing Drivers:
-                        </div>
-                        <ul className="space-y-1">
-                          {aiExplanation.primary_factors.map((f, i) => (
-                            <li key={i} className="flex items-start gap-1 text-[11px] text-slate-800">
-                              <ChevronRight className="w-3 h-3 text-emerald-600 flex-shrink-0 mt-0.5" />
-                              <span>{f}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
+                  <SelectedAreaInspector
+                    selectedHotspot={selectedHotspot}
+                    envData={envData}
+                    satelliteData={satelliteData}
+                    aiExplanation={aiExplanation}
+                    loadingHotspotDetails={loadingHotspotDetails}
+                    onClose={() => setSelectedHotspot(null)}
+                    onExplainHotspot={handleExplainHotspot}
+                  />
                 ) : (
-                  <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-card text-center text-slate-500 text-xs">
-                    <Layers className="w-8 h-8 mx-auto mb-2 text-slate-400" />
-                    <p className="font-bold text-slate-800 font-heading">No Zone Selected</p>
-                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                      Select a hotspot or sub-zone on the map to inspect heat vulnerability, environmental indicators, and AI insights.
+                  <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-card text-center text-slate-500 text-xs h-[400px] flex flex-col items-center justify-center">
+                    <Layers className="w-8 h-8 mx-auto mb-3 text-slate-300" />
+                    <p className="font-bold text-slate-800 font-heading text-sm">No Zone Selected</p>
+                    <p className="text-[11px] text-slate-500 mt-2 leading-relaxed max-w-[250px]">
+                      Select a hotspot or sub-zone on the map to inspect heat vulnerability, environmental conditions, and AI insights.
                     </p>
                   </div>
                 )}
-
-                {/* Environmental Parameters */}
-                <EnvironmentalPanel envData={envData} />
               </div>
             </div>
 
-            {/* Satellite & Street View Panels */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <SatellitePanel satelliteData={satelliteData} />
+            {/* Additional Analytics Grid (Street View & Others) */}
+            <div className="grid grid-cols-1 gap-5 mt-5">
               <StreetViewPanel streetViewData={streetViewData} />
             </div>
 
