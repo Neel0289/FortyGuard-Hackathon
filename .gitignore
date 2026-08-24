@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+node_modules/
+dist/
+build/
+.pytest_cache/
+data_cache.json
+extracted_docs.txt
+docs_bundle.js
